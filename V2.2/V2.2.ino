@@ -30,7 +30,7 @@ const int inputPins[5] = {A0, A1, A2, A3, A4};
 
 // Variables to store the state
 int inputValues[5] = {0, 0, 0, 0, 0}; //Each input is read as a binary value, initialized at 0, all_off() state.
-int currentMode = 0;
+int currentMode = 0;  //Variable to select the mode function
 int previousMode = -1;  //Initialize to -1 to ensure first function runs
 
 //Declatatuions for light utility functions
@@ -54,35 +54,36 @@ void right_red();           //turns all right segments red
 void left_off();            //turns all left segments off
 void right_off();           //turns all right segments off
 
-//Declarations for the 24 Modes
-void brake_tail_hazard_left();
-void brake_tail_hazard_right();
-void brake_tail_hazard();    	//Tail lights, brake lights, hazard lights
-void brake_hazard_left();
-void brake_hazard_right();
-void brake_hazard();  	//Brake lights and hazard lights
-void tail_hazard_left();
-void tail_hazard_right();
-void tail_hazard();   	//Tail lights and hazard lights
-void brake_tail_left();   //Brake lights, tail lights, left turn
-void brake_tail_right();  //Brake lights, tail lights, right turn
-void brake_left();    	//brake lights and left turn
-void brake_right();   	//Brake lights and right turn
-void tail_left();     	//Tail lights and left turn
-void tail_right();    	//Tail lights and right turn
-void hazard_left();
-void hazard_right();
-void hazard();        	//Hazard Lights
-void brake_tail();    	//brake and tail lights
-void left_turn();          	//left turn
-void right_turn();         	//right turn
-void brakes();        	//Brake lights
-void tail();          	//Tail lights
-void all_off();           	//All lights off
+//Declarations for the 24 Modes, one for each possible light combination
+void brake_tail_hazard_left();    //Brake lights, tail lights, hazards, left turn on
+void brake_tail_hazard_right();   //Brake lights, tail lights, hazards, right turn on
+void brake_tail_hazard();    	    //Tail lights, brake lights, hazard lights on
+void brake_hazard_left();         //Brake lights, hazards, left turn on
+void brake_hazard_right();        //Brake lights, hazards, right turn on
+void brake_hazard();  	          //Brake lights and hazard lights on
+void tail_hazard_left();          //Tail lights, hazards, left turn on
+void tail_hazard_right();         //Tail lights, hazards, right turn on
+void tail_hazard();   	          //Tail lights and hazard lights
+void brake_tail_left();           //Brake lights, tail lights, left turn
+void brake_tail_right();          //Brake lights, tail lights, right turn
+void brake_left();    	          //brake lights and left turn
+void brake_right();   	          //Brake lights and right turn
+void tail_left();     	          //Tail lights and left turn
+void tail_right();    	          //Tail lights and right turn
+void hazard_left();               //Hazards and left turn on
+void hazard_right();              //Hazards and right turn on
+void hazard();        	          //Hazard Lights
+void brake_tail();    	          //brake and tail lights
+void left_turn();          	      //left turn
+void right_turn();         	      //right turn
+void brakes();        	          //Brake lights
+void tail();          	          //Tail lights
+void all_off();           	      //All lights off
 
 //Create an array of function pointers
 //Define FunctionPoiter as a datatype 
 typedef void (*FunctionPointer)();
+//Defines each function in an array with index 0-24
 FunctionPointer functionArray[24] = {
   all_off, tail, brakes, right_turn, left_turn, brake_tail, hazard,
   hazard_right, hazard_left, tail_right, tail_left, brake_right, brake_left, 
@@ -122,7 +123,7 @@ void loop() {
   //Calculate the function number based on binary input
   //Each value of inputValues is multiplied with its corresponding binary bit, then added together
   currentMode = inputValues[0] + (inputValues[1] * 2) + (inputValues[2] * 4) + (inputValues[3] * 8 + (inputValues[4] * 16)); 
-  //If selected function has changed, execute the new function
+  //If selected function has changed, execute the new function, otherwise do nothing
   if (currentMode != previousMode){  
     //Execute the selected function
 	  functionArray[currentMode]();   
@@ -152,17 +153,17 @@ void right_Out_Red(){
 }
 
 void right_Inner_Yellow(){
-  digitalWrite(RedRIn, HIGH);
+  digitalWrite(RedRIn, LOW);
   digitalWrite(GrnRIn, HIGH);
 }
 
 void right_Mid_Yellow(){
-  digitalWrite(RedRMid, HIGH);
+  digitalWrite(RedRMid, LOW);
   digitalWrite(GrnRMid, HIGH);
 }
 
 void right_Out_Yellow(){
-  digitalWrite(RedROt, HIGH);
+  digitalWrite(RedROt, LOW);
   digitalWrite(GrnROt, HIGH);
 }
 
@@ -182,17 +183,17 @@ void left_Out_Red(){
 }
 
 void left_Inner_Yellow(){
-  digitalWrite(RedLIn, HIGH);
+  digitalWrite(RedLIn, LOW);
   digitalWrite(GrnLIn, HIGH);
 }
 
 void left_Mid_Yellow(){
-  digitalWrite(RedLMid, HIGH);
+  digitalWrite(RedLMid, LOW);
   digitalWrite(GrnLMid, HIGH); 
 }
 
 void left_Out_Yellow(){
-  digitalWrite(RedLOt, HIGH);
+  digitalWrite(RedLOt, LOW);
   digitalWrite(GrnLOt, HIGH);
 }
 
@@ -343,7 +344,7 @@ void left_turn(){
   delay(150);
   left_Out_Yellow();
   delay(200);
-  //left_off();
+  //left_off(); no need to turn lights off, flasher will trigger all_off() function
 }
 
 void right_turn(){
@@ -353,30 +354,12 @@ void right_turn(){
   delay(150);
   right_Out_Yellow();
   delay(200);
-  //right_off();
+  //right_off(); no need to turn lights off, flasher will trigger all_off() function
 }
 
 void brakes(){
   digitalWrite(tailLights, HIGH);
   digitalWrite(HighBrk, HIGH);
-  right_red();
-  left_red();
-  delay(100);
-  left_off();
-  right_off();
-  delay(100);
-  right_red();
-  left_red();
-  delay(100);
-  left_off();
-  right_off();
-  delay(100);
-  right_red();
-  left_red();
-  delay(100);
-  left_off();
-  right_off();
-  delay(100);
   right_red();
   left_red();
 }
